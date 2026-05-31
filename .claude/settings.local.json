@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_Preview__preview_start",
+      "Bash(copy \"D:\\\\Code\\\\Projects\\\\progressTracker\\\\prototype\\\\index.html\" \"D:\\\\Code\\\\Projects\\\\progressTracker\\\\design-reference.html\")",
+      "PowerShell(Copy-Item \"D:\\\\Code\\\\Projects\\\\progressTracker\\\\prototype\\\\index.html\" \"D:\\\\Code\\\\Projects\\\\progressTracker\\\\design-reference.html\")",
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(npx astro *)"
+    ]
+  }
+}

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Progress Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d' },
+            surface: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .view { display: none; }
+    .view.active { display: flex; }
+    .nav-item.active { color: #22c55e; }
+    .nav-item.active svg { stroke: #22c55e; }
+    .fade-in { animation: fadeIn 0.2s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .photo-slot { aspect-ratio: 3/4; }
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .step-indicator .step.active { background-color: #22c55e; color: white; }
+    .step-indicator .step.completed { background-color: #22c55e; color: white; }
+    .step-indicator .step { background-color: #334155; color: #94a3b8; }
+    .step-connector.active { background-color: #22c55e; }
+    .step-connector { background-color: #334155; }
+    html:not(.dark) .step-indicator .step { background-color: #e2e8f0; color: #64748b; }
+    html:not(.dark) .step-connector { background-color: #e2e8f0; }
+  </style>
+</head>
+<body class="bg-surface-50 dark:bg-surface-900 text-surface-900 dark:text-surface-100 max-w-md mx-auto min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ========== HOME VIEW ========== -->
+  <div id="view-home" class="view active flex-col min-h-screen">
+
+    <!-- Big Check-in Button -->
+    <div class="px-5 pt-10">
+      <button onclick="showView('view-checkin'); goToStep(1)" class="w-full bg-gradient-to-br from-brand-500 to-brand-700 rounded-2xl p-6 text-white flex items-center gap-5 hover:from-brand-600 hover:to-brand-800 transition-all active:scale-[0.98] shadow-lg shadow-brand-500/20">
+        <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        </div>
+        <div class="text-left">
+          <p class="text-lg font-bold">New Check-in</p>
+          <p class="text-brand-200 text-sm">Record this week's progress</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="px-5 pt-4">
+      <div class="bg-white dark:bg-surface-800 rounded-2xl p-5 border border-surface-200 dark:border-surface-700">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-surface-400 text-xs font-medium uppercase tracking-wider">Current Weight</p>
+            <p class="text-3xl font-bold mt-1 text-surface-900 dark:text-white">82.4 <span class="text-lg font-normal text-surface-500 dark:text-surface-400">kg</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-surface-400 text-xs font-medium uppercase tracking-wider">Change</p>
+            <p class="text-xl font-semibold mt-1 text-brand-600 dark:text-brand-400">-1.2 kg</p>
+            <p class="text-surface-400 text-xs">from last week</p>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></div>
+          <p class="text-surface-400 text-xs">5 check-ins recorded</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 pt-5 pb-24 flex-1">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-lg font-semibold">Check-ins</h2>
+        <button class="text-brand-600 dark:text-brand-400 text-sm font-medium">View all</button>
+      </div>
+
+      <div class="space-y-3">
+        <button onclick="showView('view-detail')" class="w-full bg-white dark:bg-surface-800 rounded-xl p-4 border border-surface-200 dark:border-surface-700 flex items-center gap-4 hover:border-brand-300 dark:hover:border-brand-600 transition-colors text-left">
+          <div class="w-12 h-12 bg-brand-50 dark:bg-brand-900/30 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-brand-700 dark:text-brand-400 text-xs font-semibold">MAY</span>
+            <span class="text-brand-800 dark:text-brand-300 text-lg font-bold leading-none">25</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-surface-900 dark:text-white">Week 5 Check-in</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">82.4 kg · 3 photos</p>
+          </div>
+          <svg class="w-5 h-5 text-surface-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button onclick="showView('view-detail')" class="w-full bg-white dark:bg-surface-800 rounded-xl p-4 border border-surface-200 dark:border-surface-700 flex items-center gap-4 hover:border-brand-300 dark:hover:border-brand-600 transition-colors text-left">
+          <div class="w-12 h-12 bg-brand-50 dark:bg-brand-900/30 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-brand-700 dark:text-brand-400 text-xs font-semibold">MAY</span>
+            <span class="text-brand-800 dark:text-brand-300 text-lg font-bold leading-none">18</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-surface-900 dark:text-white">Week 4 Check-in</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">83.6 kg · 3 photos</p>
+          </div>
+          <svg class="w-5 h-5 text-surface-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button onclick="showView('view-detail')" class="w-full bg-white dark:bg-surface-800 rounded-xl p-4 border border-surface-200 dark:border-surface-700 flex items-center gap-4 hover:border-brand-300 dark:hover:border-brand-600 transition-colors text-left">
+          <div class="w-12 h-12 bg-brand-50 dark:bg-brand-900/30 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-brand-700 dark:text-brand-400 text-xs font-semibold">MAY</span>
+            <span class="text-brand-800 dark:text-brand-300 text-lg font-bold leading-none">11</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-surface-900 dark:text-white">Week 3 Check-in</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">84.1 kg · 2 photos</p>
+          </div>
+          <svg class="w-5 h-5 text-surface-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button onclick="showView('view-detail')" class="w-full bg-white dark:bg-surface-800 rounded-xl p-4 border border-surface-200 dark:border-surface-700 flex items-center gap-4 hover:border-brand-300 dark:hover:border-brand-600 transition-colors text-left">
+          <div class="w-12 h-12 bg-surface-100 dark:bg-surface-700 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-surface-500 dark:text-surface-400 text-xs font-semibold">MAY</span>
+            <span class="text-surface-700 dark:text-surface-300 text-lg font-bold leading-none">04</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-surface-900 dark:text-white">Week 2 Check-in</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">85.0 kg · 3 photos</p>
+          </div>
+          <svg class="w-5 h-5 text-surface-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHECK-IN VIEW ========== -->
+  <div id="view-checkin" class="view flex-col min-h-screen">
+    <header class="bg-white dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700 px-5 pt-12 pb-4">
+      <div class="flex items-center gap-3">
+        <button onclick="showView('view-home')" class="w-8 h-8 flex items-center justify-center -ml-1">
+          <svg class="w-5 h-5 text-surface-600 dark:text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 class="text-lg font-semibold">New Check-in</h1>
+      </div>
+    </header>
+
+    <div class="px-5 pt-5">
+      <div class="step-indicator flex items-center justify-center gap-0">
+        <div id="step-1" class="step active w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all">1</div>
+        <div id="conn-1" class="step-connector h-0.5 w-12 transition-all"></div>
+        <div id="step-2" class="step w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all">2</div>
+        <div id="conn-2" class="step-connector h-0.5 w-12 transition-all"></div>
+        <div id="step-3" class="step w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all">3</div>
+      </div>
+      <div class="flex justify-between mt-2 px-2">
+        <span class="text-xs text-surface-500 dark:text-surface-400 w-12 text-center">Weight</span>
+        <span class="text-xs text-surface-500 dark:text-surface-400 w-16 text-center">Measure</span>
+        <span class="text-xs text-surface-500 dark:text-surface-400 w-12 text-center">Photos</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Weight -->
+    <div id="checkin-step-1" class="px-5 pt-6 pb-32 flex-1 fade-in">
+      <h2 class="text-xl font-semibold mb-1">Body Weight</h2>
+      <p class="text-surface-500 dark:text-surface-400 text-sm mb-6">Record your morning weight</p>
+
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-6">
+        <label class="block text-sm font-medium text-surface-600 dark:text-surface-400 mb-2">Weight</label>
+        <div class="flex items-end gap-2">
+          <input type="number" value="82.4" class="text-4xl font-bold w-32 border-b-2 border-brand-500 focus:outline-none text-center pb-1 bg-transparent text-surface-900 dark:text-white" step="0.1">
+          <span class="text-lg text-surface-500 dark:text-surface-400 pb-2">kg</span>
+        </div>
+
+        <div class="mt-6">
+          <label class="block text-sm font-medium text-surface-600 dark:text-surface-400 mb-2">Date</label>
+          <input type="date" value="2025-05-25" class="w-full bg-surface-50 dark:bg-surface-700 rounded-xl px-4 py-3 border border-surface-200 dark:border-surface-600 text-surface-800 dark:text-surface-200 focus:outline-none focus:border-brand-500">
+        </div>
+      </div>
+
+      <button onclick="goToStep(2)" class="w-full mt-6 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3.5 rounded-xl transition-colors">
+        Next: Measurements →
+      </button>
+    </div>
+
+    <!-- Step 2: Measurements -->
+    <div id="checkin-step-2" class="px-5 pt-6 pb-32 flex-1 fade-in hidden">
+      <h2 class="text-xl font-semibold mb-1">Measurements</h2>
+      <p class="text-surface-500 dark:text-surface-400 text-sm mb-6">All measurements in centimeters</p>
+
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Neck</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="38.5">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Chest</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="101.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Left Bicep</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="34.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Right Bicep</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="34.5">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Waist</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="88.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Hips</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="98.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Left Thigh</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="58.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Right Thigh</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="58.5">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Left Calf</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="37.0">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-surface-700 dark:text-surface-300">Right Calf</label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" placeholder="—" class="w-20 text-right bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-900 dark:text-white focus:outline-none focus:border-brand-500" value="37.5">
+            <span class="text-xs text-surface-400 w-5">cm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button onclick="goToStep(1)" class="flex-1 bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-300 font-semibold py-3.5 rounded-xl hover:bg-surface-200 dark:hover:bg-surface-600 transition-colors">
+          ← Back
+        </button>
+        <button onclick="goToStep(3)" class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition-colors">
+          Next: Photos →
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Photos -->
+    <div id="checkin-step-3" class="px-5 pt-6 pb-32 flex-1 fade-in hidden">
+      <h2 class="text-xl font-semibold mb-1">Progress Photos</h2>
+      <p class="text-surface-500 dark:text-surface-400 text-sm mb-6">Take or upload front, side, and back photos</p>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="flex flex-col items-center gap-2">
+          <div class="photo-slot w-full bg-surface-100 dark:bg-surface-800 rounded-xl border-2 border-dashed border-surface-300 dark:border-surface-600 flex flex-col items-center justify-center cursor-pointer hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors">
+            <svg class="w-8 h-8 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <span class="text-xs text-surface-400 mt-1">Tap</span>
+          </div>
+          <span class="text-xs font-medium text-surface-600 dark:text-surface-400">Front</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="photo-slot w-full bg-surface-100 dark:bg-surface-800 rounded-xl border-2 border-dashed border-surface-300 dark:border-surface-600 flex flex-col items-center justify-center cursor-pointer hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors">
+            <svg class="w-8 h-8 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <span class="text-xs text-surface-400 mt-1">Tap</span>
+          </div>
+          <span class="text-xs font-medium text-surface-600 dark:text-surface-400">Side</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="photo-slot w-full bg-surface-100 dark:bg-surface-800 rounded-xl border-2 border-dashed border-surface-300 dark:border-surface-600 flex flex-col items-center justify-center cursor-pointer hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors">
+            <svg class="w-8 h-8 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <span class="text-xs text-surface-400 mt-1">Tap</span>
+          </div>
+          <span class="text-xs font-medium text-surface-600 dark:text-surface-400">Back</span>
+        </div>
+      </div>
+
+      <div class="bg-surface-50 dark:bg-surface-800 rounded-xl p-4 mt-5 border border-surface-200 dark:border-surface-700">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-surface-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p class="text-xs text-surface-500 dark:text-surface-400 leading-relaxed">Photos are stored privately on your device only. They won't appear in your gallery or sync to any cloud service.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button onclick="goToStep(2)" class="flex-1 bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-300 font-semibold py-3.5 rounded-xl hover:bg-surface-200 dark:hover:bg-surface-600 transition-colors">
+          ← Back
+        </button>
+        <button onclick="showView('view-home')" class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition-colors">
+          Save Check-in ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DETAIL VIEW ========== -->
+  <div id="view-detail" class="view flex-col min-h-screen">
+    <header class="bg-white dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700 px-5 pt-12 pb-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="showView('view-home')" class="w-8 h-8 flex items-center justify-center -ml-1">
+            <svg class="w-5 h-5 text-surface-600 dark:text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 class="text-lg font-semibold">May 25, 2025</h1>
+        </div>
+        <button class="text-surface-400 hover:text-red-500 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="px-5 pt-5 pb-24 flex-1 space-y-5 fade-in">
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">Weight</h3>
+        <p class="text-3xl font-bold">82.4 <span class="text-lg font-normal text-surface-500 dark:text-surface-400">kg</span></p>
+        <p class="text-sm text-brand-600 dark:text-brand-400 font-medium mt-1">↓ 1.2 kg from last week</p>
+      </div>
+
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Measurements</h3>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">Neck</span><span class="text-sm font-medium">38.5 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">Chest</span><span class="text-sm font-medium">101.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">L. Bicep</span><span class="text-sm font-medium">34.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">R. Bicep</span><span class="text-sm font-medium">34.5 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">Waist</span><span class="text-sm font-medium">88.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">Hips</span><span class="text-sm font-medium">98.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">L. Thigh</span><span class="text-sm font-medium">58.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">R. Thigh</span><span class="text-sm font-medium">58.5 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">L. Calf</span><span class="text-sm font-medium">37.0 cm</span></div>
+          <div class="flex justify-between"><span class="text-sm text-surface-500 dark:text-surface-400">R. Calf</span><span class="text-sm font-medium">37.5 cm</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Photos</h3>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="flex flex-col items-center gap-2">
+            <div class="photo-slot w-full bg-surface-100 dark:bg-surface-700 rounded-xl flex items-center justify-center">
+              <svg class="w-10 h-10 text-surface-300 dark:text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-surface-500 dark:text-surface-400">Front</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="photo-slot w-full bg-surface-100 dark:bg-surface-700 rounded-xl flex items-center justify-center">
+              <svg class="w-10 h-10 text-surface-300 dark:text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-surface-500 dark:text-surface-400">Side</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="photo-slot w-full bg-surface-100 dark:bg-surface-700 rounded-xl flex items-center justify-center">
+              <svg class="w-10 h-10 text-surface-300 dark:text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-xs font-medium text-surface-500 dark:text-surface-400">Back</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SETTINGS VIEW ========== -->
+  <div id="view-settings" class="view flex-col min-h-screen">
+    <header class="bg-white dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700 px-5 pt-12 pb-4">
+      <h1 class="text-2xl font-bold text-surface-900 dark:text-white">Settings</h1>
+    </header>
+
+    <div class="px-5 pt-5 pb-24 flex-1 space-y-4 fade-in">
+      <!-- Appearance -->
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Appearance</h3>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-surface-100 dark:bg-surface-700 flex items-center justify-center">
+              <svg id="theme-icon-moon" class="w-5 h-5 text-surface-600 dark:text-surface-300 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+              <svg id="theme-icon-sun" class="w-5 h-5 text-surface-600 dark:text-surface-300 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <div>
+              <p class="font-medium text-surface-800 dark:text-surface-200">Dark Mode</p>
+              <p class="text-sm text-surface-500 dark:text-surface-400">Toggle dark theme</p>
+            </div>
+          </div>
+          <button onclick="toggleDarkMode()" id="dark-toggle" class="relative w-12 h-7 bg-brand-500 rounded-full transition-colors flex items-center" role="switch" aria-checked="true">
+            <div id="dark-toggle-dot" class="w-5 h-5 bg-white rounded-full shadow-md transform transition-transform translate-x-6"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reminder -->
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Weekly Reminder</h3>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="font-medium text-surface-800 dark:text-surface-200">Reminder Day</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">When to check in each week</p>
+          </div>
+          <select class="bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-800 dark:text-surface-200 focus:outline-none focus:border-brand-500">
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option selected>Sunday</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="font-medium text-surface-800 dark:text-surface-200">Reminder Time</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400">Time of the reminder</p>
+          </div>
+          <input type="time" value="08:00" class="bg-surface-50 dark:bg-surface-700 rounded-lg px-3 py-2 border border-surface-200 dark:border-surface-600 text-sm text-surface-800 dark:text-surface-200 focus:outline-none focus:border-brand-500">
+        </div>
+        <button class="w-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 font-semibold py-3 rounded-xl border border-brand-200 dark:border-brand-800 hover:bg-brand-100 dark:hover:bg-brand-900/50 transition-colors flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Add to Calendar
+        </button>
+      </div>
+
+      <!-- Export -->
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Data</h3>
+        <button class="w-full bg-surface-50 dark:bg-surface-700 text-surface-700 dark:text-surface-300 font-medium py-3 rounded-xl border border-surface-200 dark:border-surface-600 hover:bg-surface-100 dark:hover:bg-surface-600 transition-colors flex items-center justify-center gap-2 mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Export as ZIP (JSON + Photos)
+        </button>
+        <p class="text-xs text-surface-400 text-center">Downloads all check-in data and photos</p>
+      </div>
+
+      <!-- Storage Info -->
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700 p-5">
+        <h3 class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">Storage</h3>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-surface-600 dark:text-surface-400">Check-ins</span>
+          <span class="text-sm font-medium">5 entries</span>
+        </div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-surface-600 dark:text-surface-400">Photos</span>
+          <span class="text-sm font-medium">12 photos</span>
+        </div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm text-surface-600 dark:text-surface-400">Storage used</span>
+          <span class="text-sm font-medium">24.3 MB</span>
+        </div>
+        <div class="w-full bg-surface-100 dark:bg-surface-700 rounded-full h-2">
+          <div class="bg-brand-500 h-2 rounded-full" style="width: 5%"></div>
+        </div>
+        <p class="text-xs text-surface-400 mt-2">~24 MB of ~500 MB used</p>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="bg-white dark:bg-surface-800 rounded-2xl border border-red-200 dark:border-red-900/50 p-5">
+        <h3 class="text-xs font-semibold text-red-400 uppercase tracking-wider mb-4">Danger Zone</h3>
+        <button class="w-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-medium py-3 rounded-xl border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+          Delete All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== BOTTOM NAV ========== -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-800 border-t border-surface-200 dark:border-surface-700 z-50">
+    <div class="max-w-md mx-auto flex justify-around py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <button onclick="showView('view-home')" id="nav-home" class="nav-item active flex flex-col items-center gap-0.5 py-1 px-4 text-surface-500 dark:text-surface-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-xs font-medium">Home</span>
+      </button>
+      <button onclick="showView('view-checkin'); goToStep(1)" id="nav-checkin" class="nav-item flex flex-col items-center gap-0.5 py-1 px-4 text-surface-500 dark:text-surface-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span class="text-xs font-medium">Check-in</span>
+      </button>
+      <button onclick="showView('view-settings')" id="nav-settings" class="nav-item flex flex-col items-center gap-0.5 py-1 px-4 text-surface-500 dark:text-surface-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        <span class="text-xs font-medium">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (viewId === 'view-home') document.getElementById('nav-home').classList.add('active');
+      else if (viewId === 'view-checkin') document.getElementById('nav-checkin').classList.add('active');
+      else if (viewId === 'view-settings') document.getElementById('nav-settings').classList.add('active');
+      else if (viewId === 'view-detail') document.getElementById('nav-home').classList.add('active');
+
+      window.scrollTo(0, 0);
+    }
+
+    function goToStep(step) {
+      document.querySelectorAll('[id^="checkin-step-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('checkin-step-' + step).classList.remove('hidden');
+
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById('step-' + i);
+        el.classList.remove('active', 'completed');
+        if (i < step) el.classList.add('completed');
+        else if (i === step) el.classList.add('active');
+      }
+      for (let i = 1; i <= 2; i++) {
+        const conn = document.getElementById('conn-' + i);
+        conn.classList.toggle('active', i < step);
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const toggle = document.getElementById('dark-toggle');
+      const dot = document.getElementById('dark-toggle-dot');
+
+      if (isDark) {
+        toggle.classList.add('bg-brand-500');
+        toggle.classList.remove('bg-surface-300');
+        dot.classList.add('translate-x-6');
+        dot.classList.remove('translate-x-0.5');
+      } else {
+        toggle.classList.remove('bg-brand-500');
+        toggle.classList.add('bg-surface-300');
+        dot.classList.remove('translate-x-6');
+        dot.classList.add('translate-x-0.5');
+      }
+    }
+  </script>
+</body>
+</html>

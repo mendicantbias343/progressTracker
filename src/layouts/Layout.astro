@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; activeNav?: 'home' | 'checkin' | 'settings' }
+const { title = 'Progress Tracker', activeNav = 'home' } = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="dark h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+    <script is:inline>
+      (function() {
+        const t = localStorage.getItem('theme');
+        if (t === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body class="h-full bg-surface-50 dark:bg-surface-900 text-surface-900 dark:text-surface-100 transition-colors duration-200 md:flex">
+
+    <!-- Sidebar Nav (md+) -->
+    <aside class="hidden md:flex md:flex-col md:w-56 md:shrink-0 md:fixed md:inset-y-0 md:left-0 bg-white dark:bg-surface-800 border-r border-surface-200 dark:border-surface-700 z-50">
+      <div class="p-6 pb-4 border-b border-surface-200 dark:border-surface-700">
+        <span class="text-base font-semibold text-surface-900 dark:text-surface-100 tracking-tight">Progress Tracker</span>
+      </div>
+      <nav class="flex flex-col gap-1 p-3 flex-1">
+        <a href="/" class={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeNav === 'home' ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400' : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700'}`}>
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Home
+        </a>
+        <a href="/check-in" class={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeNav === 'checkin' ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400' : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700'}`}>
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Check-in
+        </a>
+        <a href="/settings" class={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeNav === 'settings' ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400' : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700'}`}>
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          Settings
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 flex flex-col min-h-full pb-16 md:pb-0 md:ml-56">
+      <div class="w-full max-w-2xl mx-auto md:px-8 md:py-6">
+        <slot />
+      </div>
+    </main>
+
+    <!-- Bottom Nav (mobile only) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-800 border-t border-surface-200 dark:border-surface-700 z-50 md:hidden">
+      <div class="flex justify-around py-2" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom))">
+        <a href="/" class={`flex flex-col items-center gap-0.5 py-1 px-4 transition-colors ${activeNav === 'home' ? 'text-brand-500' : 'text-surface-500 dark:text-surface-400'}`}>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-xs font-medium">Home</span>
+        </a>
+        <a href="/check-in" class={`flex flex-col items-center gap-0.5 py-1 px-4 transition-colors ${activeNav === 'checkin' ? 'text-brand-500' : 'text-surface-500 dark:text-surface-400'}`}>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span class="text-xs font-medium">Check-in</span>
+        </a>
+        <a href="/settings" class={`flex flex-col items-center gap-0.5 py-1 px-4 transition-colors ${activeNav === 'settings' ? 'text-brand-500' : 'text-surface-500 dark:text-surface-400'}`}>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          <span class="text-xs font-medium">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </body>
+</html>
